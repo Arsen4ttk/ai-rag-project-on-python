@@ -1,33 +1,32 @@
 # RAG API MVP
 
-Backend-сервис, реализующий базовую архитектуру Retrieval-Augmented Generation (RAG).
-Позволяет загружать документы, индексировать их в векторное хранилище и задавать вопросы по содержимому через LLM.
+A lightweight backend service implementing a Retrieval-Augmented Generation (RAG) pipeline.
+
+The system allows uploading documents, indexing them into a vector database, and querying them using an LLM with retrieved context.
 
 ---
 
-## Основной функционал
+## Features
 
-* Загрузка текстовых документов
-* Разбиение текста на чанки
-* Генерация embeddings для каждого чанка
-* Сохранение в векторную базу (ChromaDB)
-* Семантический поиск по документам
-* Генерация ответов через LLM на основе найденного контекста
+* Document upload and processing
+* Text chunking
+* Embedding generation for chunks
+* Vector storage using ChromaDB
+* Semantic search over documents
+* LLM-based answer generation using retrieved context
 
 ---
 
-## Архитектура
-
-Общий pipeline:
+## Architecture
 
 ```
 Document Upload
       ↓
-Text Chunking
+Chunking
       ↓
 Embeddings (HuggingFace: all-MiniLM-L6-v2)
       ↓
-Vector Storage (ChromaDB)
+ChromaDB (Vector Store)
       ↓
 User Query
       ↓
@@ -37,66 +36,65 @@ Context Retrieval
       ↓
 LLM (Groq / Llama 3)
       ↓
-Generated Answer
+Answer Generation
 ```
 
 ---
 
-## Технологии
+## Tech Stack
 
 **Backend**
 
 * FastAPI
 
-**AI / RAG**
+**RAG / AI**
 
 * LangChain
-* HuggingFace Embeddings (all-MiniLM-L6-v2)
+* HuggingFace embeddings (all-MiniLM-L6-v2)
 * ChromaDB (embedded mode)
 * Groq API (Llama 3)
 
 ---
 
-## API Endpoints
+## API
 
-### 1. Upload document
+### Upload document
 
 ```
 POST /documents/upload
 ```
 
-Загружает документ и добавляет его в индекс.
+Uploads a document and adds it to the vector index.
 
 ---
 
-### 2. Ask question
+### Query system
 
 ```
 POST /query
 ```
 
-Запрос к системе RAG.
-Возвращает ответ LLM на основе релевантного контекста из базы знаний.
+Returns an LLM-generated answer based on relevant retrieved context.
 
 ---
 
-## Как работает система
+## How it works
 
-1. Пользователь загружает документ
-2. Документ разбивается на небольшие текстовые фрагменты (chunks)
-3. Каждый chunk преобразуется в embedding-вектор
-4. Векторы сохраняются в ChromaDB
-5. При вопросе пользователя:
+1. A document is uploaded via API
+2. It is split into smaller chunks
+3. Each chunk is converted into an embedding vector
+4. Vectors are stored in ChromaDB
+5. When a user asks a question:
 
-   * вопрос также преобразуется в embedding
-   * выполняется similarity search
-   * извлекается релевантный контекст
-   * контекст передаётся в LLM
-   * модель генерирует ответ
+   * the query is embedded
+   * similarity search is performed
+   * relevant chunks are retrieved
+   * context is passed to the LLM
+   * final answer is generated
 
 ---
 
-## Установка и запуск
+## Setup
 
 ```bash
 git clone <repo-url>
@@ -109,7 +107,7 @@ uvicorn app.main:app --reload
 
 ---
 
-## Переменные окружения
+## Environment Variables
 
 ```
 GROQ_API_KEY=your_key_here
@@ -117,10 +115,8 @@ GROQ_API_KEY=your_key_here
 
 ---
 
-## Примечания
+## Notes
 
-* ChromaDB используется в embedded режиме (локальное хранение)
-* Модель embeddings работает локально (без внешних API)
-* Основной фокус проекта — простая реализация RAG pipeline без лишней сложности
-
----
+* Uses ChromaDB in embedded (local) mode
+* Embeddings are computed locally using HuggingFace models
+* Focus is a minimal RAG implementation without production overhead
